@@ -30,6 +30,9 @@ export function LoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
+  const emailField = register('email');
+  const passwordField = register('password');
+
   const onSubmit = async (data: LoginForm) => {
     try {
       setApiError('');
@@ -55,7 +58,11 @@ export function LoginPage() {
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">Email</label>
             <input
-              {...register('email')}
+              {...emailField}
+              onChange={(e) => {
+                emailField.onChange(e);
+                setApiError('');
+              }}
               type="email"
               placeholder="you@example.com"
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -65,7 +72,11 @@ export function LoginPage() {
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">Password</label>
             <input
-              {...register('password')}
+              {...passwordField}
+              onChange={(e) => {
+                passwordField.onChange(e);
+                setApiError('');
+              }}
               type="password"
               placeholder="- - - - - - - - "
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
