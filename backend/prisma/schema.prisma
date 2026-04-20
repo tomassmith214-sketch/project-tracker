@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          Int                @id @default(autoincrement())
+  name        String
+  description String?
+  status      ProjectStatus      @default(planned)
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+  userId      Int?               @map("user_id")
+  user        User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  changeLogs  ProjectChangeLog[]
+  comments    ProjectComment[]
+
+  @@map("projects")
+}
+
+enum ProjectStatus {
+  planned
+  active
+  completed
+}
+
+model ProjectChangeLog {
+  id         Int      @id @default(autoincrement())
+  projectId  Int      @map("project_id")
+  fieldName  String   @map("field_name")
+  oldValue   String?  @map("old_value")
+  newValue   String?  @map("new_value")
+  changedAt  DateTime @default(now()) @map("changed_at")
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([changedAt])
+  @@map("project_change_logs")
+}
+
+model ProjectComment {
+  id        Int      @id @default(autoincrement())
+  projectId Int      @map("project_id")
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@map("project_comments")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  projects     Project[]
+
+  @@map("users")
+}
